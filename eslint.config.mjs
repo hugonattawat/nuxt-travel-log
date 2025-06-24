@@ -9,6 +9,7 @@ export default withNuxt(
   // Your custom configs here
   antfu({
     type: "app",
+    prettier: true,
     vue: true,
     typescript: true,
     formatters: true,
