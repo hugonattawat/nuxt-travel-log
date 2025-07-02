@@ -1,14 +1,21 @@
-// export const useAuthStore = defineStore('useAuthStore', {
-//   state: () => ({
-//     name: '',
-//     description: ''
-//   }),
-//   actions: {
-//     async fetch() {
-//       const infos = await $fetch('https://api.nuxt.com/modules/pinia')
+import { createAuthClient } from "better-auth/client";
 
-//       this.name = infos.name
-//       this.description = infos.description
-//     }
-//   }
-// })
+const authClient = createAuthClient();
+
+export const useAuthStore = defineStore("useAuthStore", () => {
+  const loading = ref(false);
+  async function signIn() {
+    loading.value = true;
+    await authClient.signIn.social({
+      provider: "github",
+      callbackURL: "/dashboard",
+      errorCallbackURL: "/dashboard/error",
+    });
+    loading.value = false;
+  }
+
+  return {
+    loading,
+    signIn,
+  };
+});
