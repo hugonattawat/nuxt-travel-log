@@ -1,4 +1,19 @@
 <script lang="ts" setup>
+import { toTypedSchema } from "@vee-validate/zod";
+
+import { InsertLocation } from "~/lib/db/schema";
+
+const { handleSubmit, errors } = useForm({
+  validationSchema: toTypedSchema(InsertLocation),
+});
+
+effect (() => {
+  console.log(toRaw(errors.value));
+});
+
+const onSubmit = handleSubmit((values) => {
+  console.log(values);
+});
 </script>
 
 <template>
@@ -11,47 +26,62 @@
         A location is a place you hvae travelled or will travel to. It can be a city, country, state or point of interest. You can add specific times you visited this location after adding it.
       </p>
     </div>
-    <form class="flex flex-col gap-2">
+    <form class="flex flex-col gap-2" @submit.prevent="onSubmit">
       <fieldset class="fieldset">
         <legend class="fieldset-legend">
           Name
         </legend>
-        <input
+        <Field
           name="name"
           type="text"
           class="input w-full"
-        >
+          :class="{ 'input-error': errors.name }"
+        />
+        <p v-if="errors.name" class="fieldset-label">
+          {{ errors.name }}
+        </p>
       </fieldset>
       <fieldset class="fieldset">
         <legend class="fieldset-legend">
           Description
         </legend>
-        <textarea
+        <Field
           name="description"
-          type="text"
+          type="textarea"
           class="textarea w-full"
+          :class="{ 'input-error': errors.description }"
         />
-        <!-- <div class="label">Optional</div> -->
+        <p v-if="errors.description" class="fieldset-label">
+          {{ errors.description }}
+        </p>
       </fieldset>
       <fieldset class="fieldset">
         <legend class="fieldset-legend">
           Latitude
         </legend>
-        <input
+        <Field
           name="lat"
           type="number"
           class="input w-full"
-        >
+          :class="{ 'input-error': errors.lat }"
+        />
+        <p v-if="errors.lat" class="fieldset-label">
+          {{ errors.lat }}
+        </p>
       </fieldset>
       <fieldset class="fieldset">
         <legend class="fieldset-legend">
           Longtitude
         </legend>
-        <input
+        <Field
           name="long"
           type="number"
           class="input w-full"
-        >
+          :class="{ 'input-error': errors.long }"
+        />
+        <p v-if="errors.long" class="fieldset-label">
+          {{ errors.long }}
+        </p>
       </fieldset>
       <div class="flex justify-end gap-2">
         <button type="button" class="btn btn-outline">
