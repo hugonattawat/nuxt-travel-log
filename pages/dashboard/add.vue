@@ -1,18 +1,45 @@
 <script lang="ts" setup>
+import type { FetchError } from "ofetch";
+
 import { toTypedSchema } from "@vee-validate/zod";
 
 import { InsertLocation } from "~/lib/db/schema";
 
-const { handleSubmit, errors } = useForm({
+const router = useRouter();
+const loading = ref(false);
+const submitError = ref("");
+
+const { handleSubmit, errors, meta, setErrors } = useForm({
   validationSchema: toTypedSchema(InsertLocation),
 });
 
-effect (() => {
-  console.log(toRaw(errors.value));
+const onSubmit = handleSubmit(async (values) => {
+  try {
+    submitError.value = "";
+    loading.value = true;
+    const inserted = await $fetch("/api/location", {
+      method: "post",
+      body: values,
+    });
+    console.log(inserted);
+  }
+  catch (e) {
+    const error = e as FetchError;
+    setErrors(error.data?.data);
+    submitError.value = error.statusMessage || "An unknown error occured";
+  }
+  loading.value = false;
 });
 
-const onSubmit = handleSubmit((values) => {
-  console.log(values);
+onBeforeRouteLeave(() => {
+  if (meta.value.dirty) {
+    // eslint-disable-next-line no-alert
+    const confirm = window.confirm("Are you sure you want to leave? All unsaved changes will be lost");
+    if (!confirm) {
+      return false;
+    }
+  }
+  return true;
 });
 </script>
 
@@ -26,71 +53,76 @@ const onSubmit = handleSubmit((values) => {
         A location is a place you hvae travelled or will travel to. It can be a city, country, state or point of interest. You can add specific times you visited this location after adding it.
       </p>
     </div>
+    <div
+      v-if="submitError"
+      role="alert"
+      class="alert alert-error"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        class="h-6 w-6 shrink-0 stroke-current"
+        fill="none"
+        viewBox="0 0 24 24"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"
+        />
+      </svg>
+      <span>{{ submitError }}</span>
+    </div>
     <form class="flex flex-col gap-2" @submit.prevent="onSubmit">
-      <fieldset class="fieldset">
-        <legend class="fieldset-legend">
-          Name
-        </legend>
-        <Field
-          name="name"
-          type="text"
-          class="input w-full"
-          :class="{ 'input-error': errors.name }"
-        />
-        <p v-if="errors.name" class="fieldset-label">
-          {{ errors.name }}
-        </p>
-      </fieldset>
-      <fieldset class="fieldset">
-        <legend class="fieldset-legend">
-          Description
-        </legend>
-        <Field
-          name="description"
-          type="textarea"
-          class="textarea w-full"
-          :class="{ 'input-error': errors.description }"
-        />
-        <p v-if="errors.description" class="fieldset-label">
-          {{ errors.description }}
-        </p>
-      </fieldset>
-      <fieldset class="fieldset">
-        <legend class="fieldset-legend">
-          Latitude
-        </legend>
-        <Field
-          name="lat"
-          type="number"
-          class="input w-full"
-          :class="{ 'input-error': errors.lat }"
-        />
-        <p v-if="errors.lat" class="fieldset-label">
-          {{ errors.lat }}
-        </p>
-      </fieldset>
-      <fieldset class="fieldset">
-        <legend class="fieldset-legend">
-          Longtitude
-        </legend>
-        <Field
-          name="long"
-          type="number"
-          class="input w-full"
-          :class="{ 'input-error': errors.long }"
-        />
-        <p v-if="errors.long" class="fieldset-label">
-          {{ errors.long }}
-        </p>
-      </fieldset>
+      <AppFormField
+        name="name"
+        label="Name"
+        :error="errors.name"
+        :disabled="loading"
+      />
+      <AppFormField
+        name="description"
+        label="Description"
+        type="textarea"
+        :error="errors.description"
+        :disabled="loading"
+      />
+      <AppFormField
+        name="lat"
+        label="Latitude"
+        type="number"
+        :error="errors.lat"
+        :disabled="loading"
+      />
+      <AppFormField
+        name="long"
+        label="Longtitude"
+        type="number"
+        :error="errors.long"
+        :disabled="loading"
+      />
       <div class="flex justify-end gap-2">
-        <button type="button" class="btn btn-outline">
+        <button
+          :disabled="loading"
+          type="button"
+          class="btn btn-outline"
+          @click="router.back"
+        >
           <Icon name="tabler:arrow-left" size="24" />
           Cancel
         </button>
-        <button type="submit" class="btn btn-primary">
+        <button
+          :disabled="loading"
+          type="submit"
+          class="btn btn-primary"
+        >
           Add
-          <Icon name="tabler:circle-plus-filled" size="24" />
+          <span v-if="loading" class="loading loading-spinner loading-sm" />
+          <Icon
+            v-else
+            name="tabler:circle-plus-filled"
+            size="24"
+          />
         </button>
       </div>
     </form>
