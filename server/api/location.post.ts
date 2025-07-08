@@ -1,5 +1,13 @@
+import type { DrizzleError } from "drizzle-orm";
+
+import { eq } from "drizzle-orm";
+import { customAlphabet } from "nanoid";
+import sluglib from "slug";
+
 import db from "~/lib/db";
 import { InsertLocation, location } from "~/lib/db/schema";
+
+const nanoid = customAlphabet("1234567890abcdef", 5);
 
 export default defineEventHandler(async (event) => {
   if (!event.context.user) {
@@ -33,11 +41,39 @@ export default defineEventHandler(async (event) => {
     }));
   }
 
-  const created = await db.insert(location).values({
-    ...result.data,
-    slug: result.data.name.replaceAll(" ", "-").toLowerCase(),
-    userId: event.context.user.id,
-  }).returning();
+  let slug = sluglib(result.data.name);
+  let existing = !!(await db.query.location.findFirst({
+    where: eq(location.slug, slug),
+  }));
 
-  return created;
+  while (existing) {
+    const id = nanoid();
+    const idSlug = `${slug}-${id}`;
+    existing = !!(await db.query.location.findFirst({
+      where: eq(location.slug, idSlug),
+    }));
+    if (!existing) {
+      slug = idSlug;
+    }
+  }
+
+  try {
+    const created = await db.insert(location).values({
+      ...result.data,
+      slug,
+      userId: event.context.user.id,
+    }).returning();
+    return created;
+  }
+  catch (e) {
+    const error = e as DrizzleError;
+    if (error.message.includes("SQLITE_CONSTRAINT: SQLite error: UNIQUE constraint failed")) {
+      return sendError(event, createError({
+        statusCode: 409,
+        statusMessage: "Slug must be unique (location name is used to generate the slug)",
+
+      }));
+    }
+    throw error;
+  }
 });
