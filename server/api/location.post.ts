@@ -1,6 +1,6 @@
 import type { DrizzleError } from "drizzle-orm";
 
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { customAlphabet } from "nanoid";
 import sluglib from "slug";
 
@@ -41,9 +41,26 @@ export default defineEventHandler(async (event) => {
     }));
   }
 
+  const existingLocation = await db.query.location.findFirst({
+    where:
+       and(
+         eq(location.name, result.data.name),
+         eq(location.userId, event.context.user.id),
+       ),
+  });
+
+  if (existingLocation) {
+    return sendError(event, createError({
+      statusCode: 409,
+      statusMessage: "A location with that name already exists!",
+    }));
+  }
+
   let slug = sluglib(result.data.name);
   let existing = !!(await db.query.location.findFirst({
-    where: eq(location.slug, slug),
+    where:
+        eq(location.slug, slug),
+
   }));
 
   while (existing) {
