@@ -19,7 +19,7 @@ const onSubmit = handleSubmit(async (values) => {
   try {
     submitError.value = "";
     loading.value = true;
-    $csrfFetch("/api/location", {
+    await $csrfFetch("/api/location", {
       method: "post",
       body: values,
     });
@@ -31,7 +31,9 @@ const onSubmit = handleSubmit(async (values) => {
     setErrors(error.data?.data);
     submitError.value = error.statusMessage || "An unknown error occured";
   }
-  loading.value = false;
+  finally {
+    loading.value = false;
+  }
 });
 
 onBeforeRouteLeave(() => {
