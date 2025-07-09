@@ -29,11 +29,9 @@ const onSubmit = handleSubmit(async (values) => {
   catch (e) {
     const error = e as FetchError;
     setErrors(error.data?.data);
-    submitError.value = error.statusMessage || "An unknown error occured";
+    submitError.value = error.data?.statusMessage || error.statusMessage || "An unknown error occured";
   }
-  finally {
-    loading.value = false;
-  }
+  loading.value = false;
 });
 
 onBeforeRouteLeave(() => {
