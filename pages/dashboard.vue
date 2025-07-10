@@ -1,8 +1,16 @@
 <script lang="ts" setup>
+import { useSidebarStore } from "~/stores/sidebar";
+
+const sidebarStore = useSidebarStore();
+const locationsStore = useLocationStore();
+const route = useRoute();
 const isSidebarOpen = ref(true);
 
 onMounted(() => {
   isSidebarOpen.value = localStorage.getItem("isSidebarOpen") === "true";
+  if (route.path !== "/dashboard") {
+    locationsStore.refresh();
+  }
 });
 
 function toggleSidebar() {
@@ -37,6 +45,22 @@ function toggleSidebar() {
           icon="tabler:map"
           href="/dashboard"
         />
+        <div v-if="sidebarStore.sidebarItems.length" class="divider" />
+        <div v-if="sidebarStore.loading" class="px-4">
+          <div class="skeleton h-4 w-full" />
+        </div>
+        <div v-if="!sidebarStore.loading && sidebarStore.sidebarItems.length" class="flex flex-col">
+          <SidebarButton
+            v-for="item in sidebarStore.sidebarItems"
+            :key="item.id"
+            :show-label="isSidebarOpen"
+            :label="item.label"
+            :icon="item.icon"
+            :href="item.href"
+          />
+        </div>
+
+        <div class="divider" />
         <SidebarButton
           :show-label="isSidebarOpen"
           label="Add Location"
