@@ -25,17 +25,27 @@ onMounted(() => {
       :coordinates="[point.long, point.lat]"
     >
       <template #marker>
-        <div class="tooltip tooltip-top" :data-tip="point.label">
-          <button class="btn">
-            {{ point.label }}
-          </button>
+        <div
+          class="tooltip tooltip-top hover:cursor-pointer"
+          :data-tip="point.name"
+          @mouseenter="mapStore.selectedPoint = point"
+          @mouseleave="mapStore.selectedPoint = null"
+        >
+          <Icon
+            name="tabler:map-pin-filled"
+            size="30"
+            :class="mapStore.selectedPoint === point ? 'text-accent' : 'text-secondary'"
+          />
         </div>
-        <Icon
-          name="tabler:map-pin-filled"
-          size="30"
-          class="text-primary"
-        />
       </template>
+      <MglPopup>
+        <h3 class="text-xl">
+          {{ point.name }}
+        </h3>
+        <p v-if="point.description">
+          {{ point.description }}
+        </p>
+      </MglPopup>
     </MglMarker>
   </MglMap>
 </template>
