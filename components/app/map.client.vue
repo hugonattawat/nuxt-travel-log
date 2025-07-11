@@ -28,8 +28,11 @@ onMounted(() => {
         <div
           class="tooltip tooltip-top hover:cursor-pointer"
           :data-tip="point.name"
-          @mouseenter="mapStore.selectedPoint = point"
-          @mouseleave="mapStore.selectedPoint = null"
+          :class="{
+            'tooltip-open': mapStore.selectedPoint === point,
+          }"
+          @mouseenter="mapStore.selectedPointWithoutFlyTo(point)"
+          @mouseleave="mapStore.selectedPointWithoutFlyTo(null)"
         >
           <Icon
             name="tabler:map-pin-filled"
