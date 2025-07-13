@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import { useMapStore } from "~/stores/map";
 import { useSidebarStore } from "~/stores/sidebar";
+import { isPointSelected } from "~/util/map-points";
 
 const sidebarStore = useSidebarStore();
 const locationsStore = useLocationStore();
@@ -58,9 +59,9 @@ function toggleSidebar() {
             :show-label="isSidebarOpen"
             :label="item.label"
             :icon="item.icon"
-            :href="item.href"
-            :icon-color="mapStore.selectedPoint === item.location ? 'text-accent' : undefined"
-            @mouseenter="mapStore.selectedPoint = item.location ?? null"
+            :to="item.to"
+            :icon-color="isPointSelected(item.mapPoint, mapStore.selectedPoint) ? 'text-accent' : undefined"
+            @mouseenter="mapStore.selectedPoint = item.mapPoint ?? null"
             @mouseleave="mapStore.selectedPoint = null"
           />
         </div>
