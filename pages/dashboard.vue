@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { CURRENT_LOCATION_PAGES, EDIT_PAGES, LOCATION_PAGES } from "~/lib/constants";
 import { useLocationStore } from "~/stores/location";
 import { useMapStore } from "~/stores/map";
 import { useSidebarStore } from "~/stores/sidebar";
@@ -12,15 +13,20 @@ const isSidebarOpen = ref(true);
 
 const { currentLocation } = storeToRefs(locationsStore);
 
+if (LOCATION_PAGES.has(route.name?.toString() || "")) {
+  await locationsStore.refreshLocations();
+}
+
+if (CURRENT_LOCATION_PAGES.has(route.name?.toString() || "")) {
+  await locationsStore.refreshCurrentLocation();
+}
+
 onMounted(() => {
   isSidebarOpen.value = localStorage.getItem("isSidebarOpen") === "true";
-  if (route.path !== "/dashboard") {
-    locationsStore.refreshLocations();
-  }
 });
 
 effect(() => {
-  if (route.name === "dashboard") {
+  if (LOCATION_PAGES.has(route.name?.toString() || "")) {
     sidebarStore.sidebarTopItems = [{
       id: "link-dashboard",
       label: "Locations",
@@ -33,7 +39,7 @@ effect(() => {
       icon: "tabler:circle-plus-filled",
     }];
   }
-  else if (route.name === "dashboard-location-slug") {
+  else if (CURRENT_LOCATION_PAGES.has(route.name?.toString() || "")) {
     sidebarStore.sidebarTopItems = [
       {
         id: "link-dashboard",
@@ -43,8 +49,13 @@ effect(() => {
       },
       {
         id: "link-dashboard",
-        label: "View Logs",
-        href: "/dashboard",
+        label: currentLocation.value ? currentLocation.value.name : "Loading...",
+        to: {
+          name: "dashboard-location-slug",
+          params: {
+            slug: route.params.slug,
+          },
+        },
         icon: "tabler:map",
       },
       {
@@ -53,7 +64,7 @@ effect(() => {
         to: {
           name: "dashboard-location-slug-edit",
           params: {
-            slug: currentLocation.value?.slug,
+            slug: route.params.slug,
           },
         },
         icon: "tabler:map-pin-cog",
@@ -64,7 +75,7 @@ effect(() => {
         to: {
           name: "dashboard-location-slug-add",
           params: {
-            slug: currentLocation.value?.slug,
+            slug: route.params.slug,
           },
         },
         icon: "tabler:circle-plus-filled",
@@ -137,7 +148,12 @@ function toggleSidebar() {
       </div>
     </div>
     <div class="flex-1 overflow-auto bg-base-200">
-      <div class="flex size-full" :class="{ 'flex-col': route.path !== '/dashboard/add' }">
+      <div
+        class="flex size-full"
+        :class="{
+          'flex-col': !EDIT_PAGES.has(route.name?.toString() || ''),
+        }"
+      >
         <NuxtPage />
         <AppMap class="flex-1" />
       </div>
