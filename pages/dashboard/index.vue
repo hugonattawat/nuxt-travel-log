@@ -1,13 +1,14 @@
 <script lang="ts" setup>
+import { useLocationStore } from "~/stores/location";
 import { useMapStore } from "~/stores/map";
 import { createMapPointFromLocation, isPointSelected } from "~/util/map-points";
 
 const locationsStore = useLocationStore();
 const mapStore = useMapStore();
-const { locations, status } = storeToRefs(locationsStore);
+const { locations, locationsStatus: status } = storeToRefs(locationsStore);
 
 onMounted(() => {
-  locationsStore.refresh();
+  locationsStore.refreshLocations();
 });
 </script>
 
