@@ -11,7 +11,10 @@ import { useMapStore } from "~/stores/map";
 
 const props = defineProps<{
   initialValues?: InsertLocation | null;
+  onSubmitComplete: () => void;
   onSubmit: (location: InsertLocation) => Promise<any>;
+  submitLabel: string;
+  submitIcon: string;
 }>();
 
 const router = useRouter();
@@ -39,6 +42,7 @@ const onSubmit = handleSubmit(async (values: InsertLocation) => {
     loading.value = true;
     await props.onSubmit(values);
     submitted.value = true;
+    props.onSubmitComplete();
   }
   catch (e) {
     const error = e as FetchError;
@@ -152,11 +156,11 @@ onBeforeRouteLeave(() => {
         type="submit"
         class="btn btn-primary"
       >
-        Add
+        {{ props.submitLabel }}
         <span v-if="loading" class="loading loading-spinner loading-sm" />
         <Icon
           v-else
-          name="tabler:circle-plus-filled"
+          :name="props.submitIcon"
           size="24"
         />
       </button>
