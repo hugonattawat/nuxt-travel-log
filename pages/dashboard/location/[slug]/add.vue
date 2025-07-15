@@ -3,11 +3,15 @@ import type { InsertLocationLog } from "~/lib/db/schema";
 
 import { NYC } from "~/lib/constants";
 
+const { $csrfFetch } = useNuxtApp();
 const route = useRoute();
 const { currentLocation } = useLocationStore();
 
-function onSubmit(values: InsertLocationLog) {
-  console.log(values);
+async function onSubmit(values: InsertLocationLog) {
+  await $csrfFetch(`/api/locations/${route.params.slug}/add`, {
+    method: "post",
+    body: values,
+  });
 }
 
 function submitComplete() {
