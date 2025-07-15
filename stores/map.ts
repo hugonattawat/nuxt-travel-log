@@ -5,7 +5,7 @@ import type { MapPoint } from "~/lib/types";
 export const useMapStore = defineStore("useMapStore", () => {
   const mapPoints = ref<MapPoint[]>([]);
   const selectedPoint = ref<MapPoint | null>(null);
-  const addedPoint = ref<MapPoint & { centerMap?: boolean } | null>(null);
+  const addedPoint = ref<MapPoint & { centerMap?: boolean; zoom?: number } | null>(null);
   const padding = 60;
 
   async function init() {
@@ -36,7 +36,7 @@ export const useMapStore = defineStore("useMapStore", () => {
       if ((newValue && !oldValue) || newValue) {
         map.map?.flyTo({
           center: [newValue.long, newValue.lat],
-          zoom: 6,
+          zoom: newValue.zoom || 6,
           speed: 0.8,
         });
       }

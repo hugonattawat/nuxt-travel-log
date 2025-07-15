@@ -1,3 +1,42 @@
+<script lang="ts" setup>
+import type { InsertLocationLog } from "~/lib/db/schema";
+
+import { NYC } from "~/lib/constants";
+
+const { $csrfFetch } = useNuxtApp();
+const route = useRoute();
+const { currentLocation } = useLocationStore();
+
+async function onSubmit(values: InsertLocationLog) {
+  await $csrfFetch(`/api/locations/${route.params.slug}/add`, {
+    method: "post",
+    body: values,
+  });
+}
+
+function submitComplete() {
+  navigateTo({
+    name: "dashboard-location-slug",
+    params: {
+      slug: route.params.slug,
+    },
+  });
+}
+</script>
+
 <template>
-  <h2>Location Log Add Page!</h2>
+  <LocationLogForm
+    submit-label="Add Location Log"
+    submit-icon="string;"
+    :on-submit="onSubmit"
+    :on-submit-complete="submitComplete"
+    :initial-values="{
+      name: '',
+      description: '',
+      startedAt: Date.now() - (24 * 60 * 60 * 1000),
+      endedAt: Date.now(),
+      long: currentLocation?.long || (NYC as [number, number])[0],
+      lat: currentLocation?.lat || (NYC as [number, number])[1],
+    }"
+  />
 </template>
