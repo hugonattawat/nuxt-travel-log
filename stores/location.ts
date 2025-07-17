@@ -1,7 +1,7 @@
 import type { SelectLocationLog, SelectLocationWithLogs } from "~/lib/db/schema";
 import type { MapPoint } from "~/lib/types";
 
-import { CURRENT_LOCATION_PAGES, LOCATION_PAGES } from "~/lib/constants";
+import { CURRENT_LOCATION_LOG_PAGES, CURRENT_LOCATION_PAGES, LOCATION_PAGES } from "~/lib/constants";
 import { createMapPointFromLocation, createMapPointFromLocationLog } from "~/util/map-points";
 
 import { useMapStore } from "./map";
@@ -92,6 +92,10 @@ export const useLocationStore = defineStore("useLocationStore", () => {
       else {
         mapStore.mapPoints = [currentLocation.value];
       }
+    }
+    else if (currentLocationLog.value && CURRENT_LOCATION_LOG_PAGES) {
+      sidebarStore.sidebarItems = [];
+      mapStore.mapPoints = [currentLocationLog.value];
     }
     sidebarStore.loading = locationsStatus.value === "pending" || currentLocationStatus.value === "pending";
     if (sidebarStore.loading) {
