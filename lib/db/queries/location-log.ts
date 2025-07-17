@@ -21,13 +21,12 @@ export async function findLocationLog(
   id: number,
   userId: number,
 ) {
-  const [foundLog] = await db
-    .select()
-    .from(locationLog)
-    .where(and(
+  const foundLog = await db.query.locationLog.findFirst({
+    where: and(
       eq(locationLog.id, id),
       eq(locationLog.userId, userId),
-    ));
+    ),
+  });
 
   return foundLog;
 }

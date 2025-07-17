@@ -19,7 +19,7 @@ export const useLocationStore = defineStore("useLocationStore", () => {
     });
 
   const locationUrlWithSlug = computed(() => `/api/locations/${route.params.slug}`);
-  const locationLogUrlWithSlugAndId = computed(() => `api/locations/${route.params.slug}/${route.params.id}`);
+  const locationLogUrlWithSlugAndId = computed(() => `/api/locations/${route.params.slug}/${route.params.id}`);
 
   const {
     data: currentLocation,
