@@ -117,7 +117,19 @@ effect(() => {
               id: route.params.id,
             },
           },
-          icon: "tabler:circle-plus-filled",
+          icon: "tabler:map-pin-cog",
+        },
+        {
+          id: "link-edit-location-log",
+          label: "View Log",
+          to: {
+            name: "dashboard-location-slug-id",
+            params: {
+              slug: route.params.slug,
+              id: route.params.id,
+            },
+          },
+          icon: "tabler:map-pin",
         },
       ];
     }

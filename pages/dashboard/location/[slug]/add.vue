@@ -27,7 +27,7 @@ function submitComplete() {
 <template>
   <LocationLogForm
     submit-label="Add Location Log"
-    submit-icon="string;"
+    submit-icon="tabler:map-pin-plus"
     :on-submit="onSubmit"
     :on-submit-complete="submitComplete"
     :initial-values="{
