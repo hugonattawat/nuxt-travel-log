@@ -18,7 +18,7 @@ if (LOCATION_PAGES.has(route.name?.toString() || "")) {
 }
 
 if (CURRENT_LOCATION_PAGES.has(route.name?.toString() || "")
-// || CURRENT_LOCATION_LOG_PAGES.has(route.name?.toString() || "")
+  || CURRENT_LOCATION_LOG_PAGES.has(route.name?.toString() || "")
 ) {
   await locationsStore.refreshCurrentLocation();
 }
@@ -92,22 +92,46 @@ effect(() => {
         },
       );
     }
-    else if (CURRENT_LOCATION_LOG_PAGES.has(route.name?.toString() || "")) {
-      if (currentLocation.value && currentLocationStatus.value !== "pending") {
-        sidebarStore.sidebarTopItems = [
-          {
-            id: "link-location",
-            label: `Back to "${currentLocation.value.name}"`,
-            to: {
-              name: "dashboard-location-slug",
-              params: {
-                slug: route.params.slug,
-              },
+  }
+  else if (CURRENT_LOCATION_LOG_PAGES.has(route.name?.toString() || "")) {
+    if (currentLocation.value && currentLocationStatus.value !== "pending") {
+      sidebarStore.sidebarTopItems = [
+        {
+          id: "link-location",
+          label: `Back to "${currentLocation.value.name}"`,
+          to: {
+            name: "dashboard-location-slug",
+            params: {
+              slug: route.params.slug,
             },
-            icon: "tabler:arrow-left",
           },
-        ];
-      }
+          icon: "tabler:arrow-left",
+        },
+        {
+          id: "link-edit-location-log",
+          label: "Edit Log",
+          to: {
+            name: "dashboard-location-slug-id-edit",
+            params: {
+              slug: route.params.slug,
+              id: route.params.id,
+            },
+          },
+          icon: "tabler:map-pin-cog",
+        },
+        {
+          id: "link-edit-location-log",
+          label: "View Log",
+          to: {
+            name: "dashboard-location-slug-id",
+            params: {
+              slug: route.params.slug,
+              id: route.params.id,
+            },
+          },
+          icon: "tabler:map-pin",
+        },
+      ];
     }
   }
 });
