@@ -14,6 +14,7 @@ const EnvSchema = z.object({
   S3_ACCESS_KEY: z.string(),
   S3_ACCESS_SECRET: z.string(),
   S3_BUCKET: z.string(),
+  S3_REGION: z.string(),
 });
 
 export type EnvSchema = z.infer<typeof EnvSchema>;
