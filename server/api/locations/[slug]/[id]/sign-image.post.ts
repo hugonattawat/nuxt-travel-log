@@ -1,8 +1,8 @@
-import { S3Client } from "@aws-sdk/client-s3";
 import { createPresignedPost } from "@aws-sdk/s3-presigned-post";
 import z from "zod";
 
 import env from "~/lib/env";
+import createS3Client from "~/util/create-s3-client";
 import defineAuthenticatedEventHandler from "~/util/define-authenticated-event-handler";
 import sendZodError from "~/util/send-zod-error";
 
@@ -25,15 +25,7 @@ export default defineAuthenticatedEventHandler(async (event) => {
 
   await event.$fetch(`/api/locations/${slug}/${id}`);
 
-  const client = new S3Client({
-    endpoint: env.S3_ENDPOINT,
-    region: env.S3_REGION,
-    forcePathStyle: env.S3_ENDPOINT.includes("localhost"),
-    credentials: {
-      accessKeyId: env.S3_ACCESS_KEY,
-      secretAccessKey: env.S3_ACCESS_SECRET,
-    },
-  });
+  const client = createS3Client();
 
   const fileName = crypto.randomUUID();
   const key = `${event.context.user.id}/${id}/${fileName}.jpg`;

@@ -8,6 +8,7 @@ const loading = ref(false);
 const route = useRoute();
 const locationStore = useLocationStore();
 const errorMessage = ref("");
+const imageInput = useTemplateRef("imageInput");
 
 const {
   currentLocationLog: locationLog,
@@ -72,7 +73,19 @@ async function uploadImage() {
         },
       });
 
-      console.log(`${url}/${key}`);
+      await $csrfFetch(`/api/locations/${route.params.slug}/${route.params.id}/image`, {
+        method: "POST",
+        body: {
+          key,
+        },
+      });
+
+      await locationStore.refreshCurrentLocationLog();
+      image.value = null;
+      previewUrl.value = null;
+      if (imageInput.value) {
+        imageInput.value.value = "";
+      }
     }
     catch (e) {
       if (e instanceof FetchError) {
@@ -94,41 +107,47 @@ async function uploadImage() {
 
 <template>
   <div>
-    <!-- ✅ Single root element -->
     <h2 class="mb-2">
       add {{ locationLog?.name || "loading" }} image
     </h2>
-    <div class="flex gap-2 flex-col w-72">
-      <div class="bg-gray-500 h-30 w-full flex justify-center items-center h-28 p-1 relative">
-        <p v-if="!previewUrl" class="text-center text-white">
-          Select an image
-        </p>
-        <img
-          v-else
-          :src="previewUrl"
-          class="h-full object-cover"
-          alt="upload preview"
-        >
-        <div v-if="loading || errorMessage" class="size-full absolute flex justify-center items-center bg-black opacity-50">
-          <div v-if="loading" class="loading loading-lg" />
-          <div v-else-if="errorMessage" class="error">
-            {{ errorMessage }}
+    <div class="flex">
+      <div class="flex gap-2 flex-col w-72">
+        <div class="bg-gray-500 h-30 w-full flex justify-center items-center h-28 p-1 relative">
+          <p v-if="!previewUrl" class="text-center text-white">
+            Select an image
+          </p>
+          <img
+            v-else
+            :src="previewUrl"
+            class="h-full object-cover"
+            alt="upload preview"
+          >
+          <div v-if="loading || errorMessage" class="size-full absolute flex justify-center items-center bg-black opacity-50">
+            <div v-if="loading" class="loading loading-lg" />
+            <div v-else-if="errorMessage" class="error">
+              {{ errorMessage }}
+            </div>
           </div>
         </div>
+        <input
+          ref="image"
+          type="file"
+          class="file-input"
+          :disabled="loading"
+          @change="selectImage"
+        >
+        <button
+          class="btn btn-primary"
+          :disabled="!image"
+          @click="uploadImage"
+        >
+          Upload
+          <Icon name="tabler:photo-share" size="24" />
+        </button>
       </div>
-      <input
-        type="file"
-        class="file-input"
-        :disabled="loading"
-        @change="selectImage"
-      >
-      <button
-        class="btn btn-primary"
-        :disabled="!image"
-        @click="uploadImage"
-      >
-        Upload
-      </button>
+      <div>
+        <ImageList class="ml-2" :images="locationLog?.images || []" />
+      </div>
     </div>
   </div>
 </template>

@@ -26,6 +26,13 @@ export async function findLocationLog(
       eq(locationLog.id, id),
       eq(locationLog.userId, userId),
     ),
+    with: {
+      images: {
+        orderBy(fields, operators) {
+          return operators.desc(fields.createdAt);
+        },
+      },
+    },
   });
 
   return foundLog;
