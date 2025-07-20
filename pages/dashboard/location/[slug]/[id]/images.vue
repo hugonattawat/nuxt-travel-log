@@ -1,6 +1,10 @@
 <script lang="ts" setup>
 import { FetchError } from "ofetch";
 
+import type { SelectLocationLogImage } from "~/lib/db/schema";
+
+import getFetchErrorMessage from "~/util/get-fetch-error-message";
+
 const { $csrfFetch } = useNuxtApp();
 const image = ref<File | null>(null);
 const previewUrl = ref<string | null>(null);
@@ -9,6 +13,9 @@ const route = useRoute();
 const locationStore = useLocationStore();
 const errorMessage = ref("");
 const imageInput = useTemplateRef("imageInput");
+const isOpen = ref(false);
+const isDeleting = ref(false);
+const deletingImage = ref<SelectLocationLogImage | null>(null);
 
 const {
   currentLocationLog: locationLog,
@@ -20,6 +27,35 @@ function selectImage(event: Event) {
     image.value = file;
     previewUrl.value = URL.createObjectURL(file);
   }
+}
+
+function onDialogClose() {
+  deletingImage.value = null;
+  isOpen.value = false;
+}
+function deleteImage(image: SelectLocationLogImage) {
+  deletingImage.value = image;
+  isOpen.value = true;
+}
+
+async function confirmDelete() {
+  if (!deletingImage.value)
+    return;
+  isOpen.value = false;
+  try {
+    isDeleting.value = true;
+    errorMessage.value = "";
+    await $fetch(`/api/locations/${route.params.slug}/${route.params.id}/image/${deletingImage.value?.id}`, {
+      method: "DELETE",
+    });
+    await locationStore.refreshCurrentLocationLog();
+  }
+  catch (e) {
+    const error = e as FetchError;
+    errorMessage.value = getFetchErrorMessage(error);
+  }
+  isDeleting.value = false;
+  deletingImage.value = null;
 }
 
 async function getChecksum(blob: Blob) {
@@ -146,7 +182,32 @@ async function uploadImage() {
         </button>
       </div>
       <div>
-        <ImageList class="ml-2" :images="locationLog?.images || []" />
+        <ImageList class="ml-2" :images="locationLog?.images || []">
+          <template #default="{ image: item }">
+            <button
+              :disabled="deletingImage === item && isDeleting"
+              class="btn btn-error btn-xs"
+              @click="deleteImage(item)"
+            >
+              Delete
+              <div v-if="deletingImage === item && isDeleting" class="loading loading-xs" />
+              <Icon
+                v-else
+                name="tabler:trash-x-filled"
+                size="18"
+              />
+            </button>
+          </template>
+        </ImageList>
+        <AppDialog
+          title="Are you sure?"
+          description="Deleting this image will also delet all of the associated logs. This cannot be undone."
+          confirm-label="Yes"
+          confirm-class="btn-error"
+          :is-open="isOpen"
+          @on-closed="onDialogClose"
+          @on-confirmed="confirmDelete"
+        />
       </div>
     </div>
   </div>

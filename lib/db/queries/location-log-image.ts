@@ -1,3 +1,5 @@
+import { and, eq } from "drizzle-orm";
+
 import db from "..";
 import { type InsertLocatiionLogImage, locationLogImage } from "../schema";
 
@@ -13,4 +15,19 @@ export async function insertLocationLogImage(
   }).returning();
 
   return inserted;
+}
+
+export async function deleteLocationLogImage(
+  imageId: number,
+  userId: number,
+) {
+  const [deleted] = await db.delete(locationLogImage)
+    .where(and(
+      eq(locationLogImage.id, imageId),
+      eq(locationLogImage.userId, userId),
+    ),
+    )
+    .returning();
+
+  return deleted;
 }
