@@ -41,7 +41,6 @@ export default defineAuthenticatedEventHandler(async (event) => {
       ["content-length-range", result.data.contentLength, result.data.contentLength],
       ["eq", "$x-amz-meta-user-id", event.context.user.id.toString()],
       ["eq", "$x-amz-meta-location-log-id", id],
-      ["eq", "$Content-Type", "image/jpeg"],
     ],
   });
 
